@@ -1,3 +1,5 @@
+# Lab Hbr exercicio modulo 1 e 2 
+
 # API REST Flask — Lab 1
 
 API REST stateless implementada em Python com Flask. O projeto disponibiliza uma rota de verificação de saúde e uma rota para validar a atualização de um dispositivo identificado pelo código acadêmico `1619`.
