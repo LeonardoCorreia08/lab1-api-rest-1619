@@ -1,4 +1,4 @@
-# Lab 1 — API REST Flask (identificação 1619)
+# Lab Hbr 1 — API REST Flask (identificação 1619)
 
 API REST stateless desenvolvida em Flask para a Prática Guiada 2 (Lab 1).
 
