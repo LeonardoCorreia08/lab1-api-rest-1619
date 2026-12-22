@@ -14,8 +14,7 @@ def test_health_returns_student_id_1619(client):
     response = client.get("/health")
     assert response.status_code == 200
     data = response.get_json()
-    # Falha intencional para demonstrar a barreira da CI.
-    assert data["student_id"] == "0000"
+    assert data["student_id"] == "1619"
 
 
 def test_update_device_without_nome_returns_400(client):
