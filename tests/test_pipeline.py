@@ -94,3 +94,19 @@ def test_malformed_json_is_quarantined(isolated_database):
     assert result["reason"] == "payload não contém JSON válido"
     assert summary["invalid"] == 1
     assert summary["quarantined"] == 1
+
+
+def test_unhashable_metric_is_quarantined(isolated_database):
+    event = {
+        "event_id": "evt-1619-test-invalid-metric",
+        "device_id": "device-1619",
+        "metric": ["temperature"],
+        "value": 22.5,
+        "unit": "C",
+        "occurred_at": "2026-12-29T10:00:00Z",
+    }
+
+    result = process_raw_message(event)
+    assert result["status"] == "invalid"
+    assert result["reason"] == "metric deve ser temperature ou humidity"
+    assert get_summary()["quarantined"] == 1
