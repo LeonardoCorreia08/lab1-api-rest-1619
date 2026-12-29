@@ -2,7 +2,7 @@ name: CI - Testes automatizados 1619
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   testes:
-    name: Testes Python
+    name: Testes Python e pipeline IoT 1619
     runs-on: ubuntu-latest
     steps:
       - name: Baixar codigo
@@ -20,9 +20,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
-          python -m pip install Flask pytest
+          python -m pip install -r requirements.txt
+      - name: Verificar sintaxe
+        run: python -m compileall -q app.py consumer.py simulator.py pipeline tests
       - name: Executar testes
         run: python -m pytest -v

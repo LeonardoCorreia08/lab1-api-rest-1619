@@ -14,3 +14,11 @@ Thumbs.db
 
 # Evidências temporárias locais
 evidencia_curl_*.tmp
+
+# Dados e logs locais do pipeline IoT
+data/*.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
+logs/
+logs_ingestao_1619.txt
+logs_processamento_1619.txt
