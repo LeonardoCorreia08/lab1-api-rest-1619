@@ -19,7 +19,7 @@ def validate_event(event) -> str | None:
         return "device_id ausente ou diferente de device-1619"
 
     metric = event.get("metric")
-    if metric not in ALLOWED_METRICS:
+    if not isinstance(metric, str) or metric not in ALLOWED_METRICS:
         return "metric deve ser temperature ou humidity"
 
     value = event.get("value")
