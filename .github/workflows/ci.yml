@@ -26,6 +26,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Verificar sintaxe
-        run: python -m compileall -q app.py consumer.py simulator.py pipeline tests
+        run: python -m compileall -q app.py consumer.py simulator.py pipeline tests scripts
       - name: Executar testes
         run: python -m pytest -v
