@@ -16,45 +16,41 @@ O endereço final será fornecido pelo Render; ele não pode ser presumido antes
 
 O endpoint deve retornar os contadores do cenário: 6 mensagens recebidas, 4 eventos processados, 1 duplicado ignorado e 1 inválido em quarentena. O JSON deve ser obtido diretamente do endpoint publicado para compor a evidência da atividade.
 
-**Observação sobre o plano gratuito:** o sistema de arquivos local do serviço Render Free é efêmero e é perdido em reinicializações, redeploys e suspensão por inatividade. Por isso, esta publicação recria o cenário de demonstração na inicialização. Ela serve para conferir o JSON do Lab 4; não deve ser usada como armazenamento durável de produção. Consulte as limitações do plano gratuito na documentação oficial do Render.
+**Observação sobre o plano gratuito:** o sistema de arquivos local do serviço Render Free é efêmero e é perdido em reinicializações, redeploys e suspensão por inatividade. Por isso, esta publicação recria o cenário de demonstração na inicialização. Ela serve para conferir o JSON do Lab 4; não deve ser usada como armazenamento durável de produção.
 
-## Pipeline MQTT completo no computador
+## Pipeline MQTT completo no computador — Windows PowerShell
 
-Use Docker Desktop/Engine com o plugin Docker Compose v2. No terminal, execute na raiz do repositório:
+Use Docker Desktop com Docker Compose v2. Abra o PowerShell na pasta raiz do repositório e execute:
 
-```bash
+```powershell
 docker compose down -v
 docker compose up --build -d mosquitto consumer api
 
-# Executa o simulador uma única vez e preserva sua saída bruta.
-docker compose run --rm simulator > logs_ingestao_1619.txt 2>&1
+# Publica as seis mensagens uma única vez e guarda a saída original.
+docker compose run --rm simulator *> logs_ingestao_1619.txt
 
-# Espera a API refletir as seis tentativas antes de salvar o log do consumidor.
-python - <<'PY'
-import json
-import time
-import urllib.request
+# Espera o consumidor processar todas as mensagens (falha se não concluir).
+python scripts/wait_for_summary.py
 
-url = "http://localhost:8080/api/v1/summary"
-deadline = time.monotonic() + 30
-while time.monotonic() < deadline:
-    with urllib.request.urlopen(url, timeout=3) as response:
-        summary = json.load(response)
-    if summary["total_received"] == 6:
-        break
-    time.sleep(0.5)
-else:
-    raise SystemExit(f"Consumidor não concluiu seis mensagens: {summary}")
-print(json.dumps(summary, indent=2, ensure_ascii=False))
-PY
+# Guarda os logs originais do consumidor.
+docker compose logs --no-color consumer *> logs_processamento_1619.txt
 
-docker compose logs --no-color consumer > logs_processamento_1619.txt
+# Guarda a resposta JSON da API local sem alterar seu conteúdo.
+curl.exe -sS -H "X-Student-ID: 1619" http://localhost:8080/api/v1/summary -o resposta_api_local_1619.json
 
-# Confere o resumo e o isolamento de inválidos.
-curl -sS -H "X-Student-ID: 1619" http://localhost:8080/api/v1/summary
-curl -sS -H "X-Student-ID: 1619" http://localhost:8080/api/v1/quarantine
+# Confere a resposta no terminal.
+Get-Content resposta_api_local_1619.json
 ```
 
-O comando `docker compose down -v` remove o volume SQLite anterior para que a demonstração comece limpa. Os dois arquivos de log são capturas diretas das saídas dos containers. Preserve esses arquivos sem editar ao entregar. O log de ingestão contém as seis publicações confirmadas; o log de processamento deve apresentar quatro linhas `PROCESSED`, uma `DUPLICATE_IGNORED` e uma `INVALID_QUARANTINED`.
+O comando `docker compose down -v` remove o volume SQLite anterior para que a demonstração comece limpa. Os arquivos de log são capturas diretas das saídas dos containers. Preserve esses arquivos sem editar ao entregar. O log de ingestão contém as seis publicações confirmadas; o log de processamento deve apresentar quatro linhas `PROCESSED`, uma `DUPLICATE_IGNORED` e uma `INVALID_QUARANTINED`.
+
+Depois de publicar no Render, capture também a resposta real do endpoint público:
+
+```powershell
+curl.exe -sS -H "X-Student-ID: 1619" https://SEU-SERVICO.onrender.com/api/v1/summary -o resposta_api_publicada_1619.json
+Get-Content resposta_api_publicada_1619.json
+```
+
+Substitua `SEU-SERVICO` pelo subdomínio criado pelo Render. Não entregue a URL ilustrativa.
 
 A publicação no Render disponibiliza a API e o resumo demonstrativo. A mensageria MQTT ponta a ponta é executada no Docker Compose, com o broker acessível apenas pela rede interna do Compose; não exponha um broker anônimo à internet.
