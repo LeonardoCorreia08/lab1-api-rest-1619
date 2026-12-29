@@ -38,7 +38,7 @@ def main() -> None:
     )
 
     def on_connect(client, userdata, flags, reason_code, properties):
-        if int(reason_code) != 0:
+        if reason_code != 0:
             logger.error("MQTT_CONNECT_FAILED reason=%s", reason_code)
             return
         result, _ = client.subscribe(TOPIC, qos=1)
