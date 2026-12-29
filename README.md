@@ -83,7 +83,6 @@ Entre as seis mensagens, quatro são diferentes e válidas. Uma repete um evento
 - `pipeline/validator.py`: confere se os campos, o dispositivo, o tipo e o valor da medição estão corretos.
 - `pipeline/processor.py`: processa os eventos, reconhece repetições e separa os inválidos.
 - `pipeline/database.py`: guarda as mensagens recebidas, os eventos processados e os que ficaram separados.
-- `scripts/wait_for_summary.py`: espera o processamento terminar e confere se os números finais estão corretos.
 - `docker-compose.yml`: inicia o Mosquitto, o consumidor, a API e o simulador.
 
 No fim do teste, o resultado esperado é:
@@ -116,16 +115,11 @@ A publicação no Render usa dados de demonstração. O teste completo com MQTT,
 docker compose down -v
 docker compose up --build -d mosquitto consumer api
 docker compose run --rm simulator
-python scripts/wait_for_summary.py
-~~~
-
-O primeiro comando apaga os dados da execução anterior. Isso permite começar o teste do zero. Depois, os serviços são iniciados, as seis mensagens são enviadas e o último comando espera o resultado.
-
-Para consultar o resumo:
-
-~~~powershell
+docker compose logs --tail=50 consumer
 curl.exe http://localhost:8080/api/v1/summary
 ~~~
+
+O primeiro comando apaga os dados da execução anterior. Isso permite começar o teste do zero. Depois, os serviços são iniciados e as seis mensagens são enviadas. Os dois últimos comandos mostram os registros recentes do consumidor e consultam o resumo. Caso o processamento ainda não tenha terminado, consulte o resumo novamente.
 
 Para rodar os testes automáticos da API e do processamento:
 
