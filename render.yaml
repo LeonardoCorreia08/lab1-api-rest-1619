@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: iot-lab4-1619
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DATABASE_PATH
+        value: /tmp/iot_1619.sqlite3
+      - key: IOT_SEED_DEMO
+        value: "true"
