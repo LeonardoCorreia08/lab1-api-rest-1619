@@ -1,4 +1,4 @@
-name: CI - Testes automatizados 1619
+name: Serviços iniciais para entrega
 
 on:
   push:
