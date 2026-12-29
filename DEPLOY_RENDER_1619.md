@@ -18,18 +18,24 @@ O endpoint deve retornar os contadores do cenário: 6 mensagens recebidas, 4 eve
 
 ## Pipeline MQTT completo no computador
 
-A execução integrada com Mosquitto, simulador e consumidor é realizada com Docker Compose:
+Use Docker Desktop/Engine com o plugin Docker Compose v2. No terminal, execute na raiz do repositório:
 
 ```bash
 docker compose down -v
-docker compose up --build -d
+docker compose up --build -d mosquitto consumer api
 
-docker compose ps
-docker compose logs --no-color simulator > logs_ingestao_1619.txt
+# Executa o simulador uma única vez e preserva sua saída bruta.
+docker compose run --rm simulator > logs_ingestao_1619.txt 2>&1
+
+# Aguarda o consumidor concluir o processamento das seis mensagens.
+sleep 2
 docker compose logs --no-color consumer > logs_processamento_1619.txt
+
+# Confere o resumo e o isolamento de inválidos.
 curl -sS http://localhost:8080/api/v1/summary
+curl -sS http://localhost:8080/api/v1/quarantine
 ```
 
-O comando `docker compose down -v` remove o volume SQLite anterior para que a demonstração comece limpa. Os dois arquivos de log são capturas diretas da saída dos containers. Preserve esses arquivos sem editar ao entregar.
+O comando `docker compose down -v` remove o volume SQLite anterior para que a demonstração comece limpa. Os dois arquivos de log são capturas diretas das saídas dos containers. Preserve esses arquivos sem editar ao entregar. O log de ingestão contém as seis publicações confirmadas; o log de processamento deve apresentar quatro linhas `PROCESSED`, uma `DUPLICATE_IGNORED` e uma `INVALID_QUARANTINED`.
 
 A publicação no Render disponibiliza a API e o resumo demonstrativo. A mensageria MQTT ponta a ponta é executada no Docker Compose, com o broker acessível apenas pela rede interna do Compose; não exponha um broker anônimo à internet.
