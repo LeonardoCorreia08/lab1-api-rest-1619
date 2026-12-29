@@ -1,4 +1,4 @@
-name: Serviços iniciais para entrega
+name: Testes do projeto
 
 on:
   push:
@@ -11,21 +11,21 @@ permissions:
 
 jobs:
   testes:
-    name: Testes Python e pipeline IoT 1619
+    name: Conferir a API e as mensagens IoT
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar codigo
+      - name: Baixar o projeto
         uses: actions/checkout@v4
-      - name: Configurar Python
+      - name: Preparar o Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - name: Instalar dependencias
+      - name: Instalar as bibliotecas
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-      - name: Verificar sintaxe
+      - name: Conferir os arquivos Python
         run: python -m compileall -q app.py consumer.py simulator.py pipeline tests scripts
-      - name: Executar testes
+      - name: Executar os testes
         run: python -m pytest -v

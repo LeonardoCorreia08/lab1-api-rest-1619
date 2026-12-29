@@ -1,98 +1,105 @@
-# Lab Hbr exercicio modulo 1 e 2  
+<div align="center">
+  <img src="assets/instituto-hardware-br.webp" alt="Instituto Hardware BR" width="250">
+  <br><br>
+  <img src="assets/simbolo-projeto.webp" alt="Símbolo do projeto" width="560">
+  <h1>Lab 4 - API REST e mensagens IoT</h1>
+  <p><strong>Identificação: 1619</strong></p>
+</div>
 
-# API REST Flask  Lab 1
+## Módulo 4 - Computação em Nuvem
 
-API REST stateless implementada em Python com Flask. O projeto disponibiliza uma rota de verificação de saúde e uma rota para validar a atualização de um dispositivo identificado pelo código acadêmico `1619`.
+Este projeto reúne atividades dos seguintes módulos:
 
-## Identificação
+- **Módulo 4.2** - Arquiteturas Distribuídas, Versionamento e APIs REST
+- **Módulo 4.3** - VMs, Serverless e Estratégias de Deploy
+- **Módulo 4.4** - Docker, Containerização de Aplicações e Registries
+- **Módulo 4.6** - IoT, Mensageria e Pipelines de Dados em Nuvem
 
-- Identificador: `1619`
-- Serviço: `api-rest-1619`
-- Dispositivo: `device-1619`
+## Sobre o projeto
 
-## Tecnologias
+O sistema recebe mensagens que simulam informações enviadas por sensores. Ele confere os dados, guarda as mensagens válidas e separa as que têm erro.
 
-- Python 3.12 ou compatível
-- Flask 3.x
-- pytest (testes automatizados)
-- GitHub Actions (integração contínua)
+Também há uma API REST para consultar o funcionamento do serviço, ver o resultado do processamento e testar a atualização de um dispositivo.
 
-## Execução
+## O que acontece com as mensagens
 
-Criação e ativação do ambiente virtual:
+O teste envia seis mensagens:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+- Quatro mensagens são aceitas e guardadas.
+- Uma mensagem repetida é identificada e não é processada novamente.
+- Uma mensagem com erro é separada para consulta.
 
-Instalação das dependências e inicialização da API:
+O resultado esperado é: **6 recebidas, 4 processadas, 1 repetida e 1 inválida**.
 
-```bash
-pip install Flask
-python app.py
-```
+## Tecnologias usadas
 
-A aplicação inicia em `http://127.0.0.1:8080`.
+- **Python e Flask:** criam a API.
+- **MQTT e Mosquitto:** recebem e enviam mensagens.
+- **SQLite:** guarda os resultados.
+- **Docker:** executa os serviços em containers.
+- **GitHub Actions:** roda os testes quando o código muda.
+- **Render:** publica a API na internet.
 
-## Endpoints
+## Acessar a API publicada
 
-### Verificação de saúde
+[**Abrir a API no Render**](https://iot-lab4-1619.onrender.com)
 
-`GET /health`
+Endereços disponíveis:
 
-Retorna HTTP 200 e um objeto JSON com o estado da API, o nome do serviço e o identificador `1619`.
+| Endereço | O que faz |
+|---|---|
+| <code>/</code> | Abre a página inicial. |
+| <code>/health</code> | Informa se a API está funcionando. |
+| <code>/api/v1/summary</code> | Mostra o resultado das mensagens recebidas. |
+| <code>/api/v1/quarantine</code> | Lista as mensagens que tinham erro. |
 
-### Atualização de dispositivo
+Para testar a atualização de um dispositivo, use o endereço:
 
-`PUT /api/v1/devices/device-1619`
+<code>PUT /api/v1/devices/device-1619</code>
 
-Recebe um objeto JSON com o campo obrigatório `nome`.
+Envie um JSON com o campo <code>nome</code>. Exemplo no PowerShell:
 
-- Corpo inválido ou campo `nome` ausente, vazio ou inválido: HTTP 400.
-- Campo `nome` válido: HTTP 200.
+~~~powershell
+$corpo = @{ nome = "Sensor simulado 1619" } | ConvertTo-Json
+Invoke-RestMethod -Method Put -Uri "http://localhost:8080/api/v1/devices/device-1619" -Headers @{"X-Student-ID" = "1619"} -ContentType "application/json" -Body $corpo
+~~~
 
-Exemplo de requisição válida:
+## Executar no computador
 
-```bash
-curl -i -X PUT http://127.0.0.1:8080/api/v1/devices/device-1619 \
-  -H "Content-Type: application/json" \
-  -H "X-Student-ID: 1619" \
-  -d '{"nome":"Sensor simulado 1619"}'
-```
+É necessário ter o Docker Desktop instalado.
 
-## Testes da API
+Abra o PowerShell na pasta do projeto e execute:
 
-Com a aplicação em execução, os comandos abaixo verificam a rota de saúde e a validação de uma requisição PUT sem o campo obrigatório `nome`:
+~~~powershell
+docker compose down -v
+docker compose up --build -d mosquitto consumer api
+docker compose run --rm simulator
+python scripts/wait_for_summary.py
+~~~
 
-```bash
-curl -v http://127.0.0.1:8080/health 2>&1 | tee evidencia_curl_1619.txt
-```
+O primeiro comando limpa os dados da execução anterior. Use-o quando quiser começar um teste do zero.
 
-```bash
-curl -v -X PUT \
-  http://127.0.0.1:8080/api/v1/devices/device-1619 \
-  -H "Content-Type: application/json" \
-  -H "X-Student-ID: 1619" \
-  -d '{"status":"ativo"}' \
-  2>&1 | tee -a evidencia_curl_1619.txt
-```
+Para consultar o resultado:
 
-Resultados esperados: HTTP 200 para `GET /health` e HTTP 400 para o PUT sem `nome`. O arquivo `evidencia_curl_1619.txt` registra a saída dos comandos executados.
+~~~powershell
+curl.exe http://localhost:8080/api/v1/summary
+~~~
 
-Os testes automatizados estão em `test_app.py` e são executados pelo fluxo definido em `.github/workflows/ci.yml` a cada push na branch `main` e em solicitações de pull request direcionadas a essa branch.
+O resumo deve mostrar os números indicados acima.
 
-## Estrutura do repositório
+## Testes
 
-- `app.py`: implementação dos endpoints da API.
-- `test_app.py`: testes automatizados das respostas e validações.
-- `.github/workflows/ci.yml`: configuração da integração contínua no GitHub Actions.
-- `.gitignore`: exclusões de arquivos locais e ambientes virtuais.
-- `evidencia_curl_1619.txt`: registro dos testes manuais com curl.
-- `README.md`: documentação do projeto.
+Com o Python instalado, execute:
 
-Ambientes virtuais, arquivos de configuração local e credenciais não fazem parte do versionamento.
+~~~powershell
+python -m pip install -r requirements.txt
+python -m pytest -v
+~~~
 
-## Escopo e segurança
+O GitHub Actions também executa os testes quando há alterações no projeto.
 
-A aplicação utiliza dados simulados e não depende de credenciais externas. A rota PUT valida a requisição e retorna a resposta correspondente, mas não persiste alterações em banco de dados. O servidor Flask embutido é utilizado para desenvolvimento e testes, não para implantação em produção.
+## Publicação no Render
+
+A API está publicada em [https://iot-lab4-1619.onrender.com](https://iot-lab4-1619.onrender.com).
+
+A versão gratuita pode ficar pausada quando não recebe acessos por algum tempo. Ao iniciar, ela prepara novamente os dados de demonstração. O teste completo com MQTT e Docker deve ser executado no computador.

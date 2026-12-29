@@ -1,4 +1,4 @@
-"""Aguarda o consumidor MQTT concluir o cenário do Lab 4 — 1619."""
+"""Espera a API mostrar o resultado das seis mensagens de teste."""
 
 import json
 import sys
@@ -29,14 +29,14 @@ def main() -> int:
 
             if all(last_summary.get(key) == value for key, value in EXPECTED.items()):
                 print(json.dumps(last_summary, ensure_ascii=False, indent=2))
-                print("VALIDATION_OK student_id=1619")
+                print("CENARIO_VALIDADO identificador=1619")
                 return 0
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            print(f"AGUARDANDO_API_1619: {exc}")
+            print(f"AGUARDANDO_API: {exc}")
 
         time.sleep(0.5)
 
-    print("TIMEOUT: o consumidor não concluiu o cenário esperado.", file=sys.stderr)
+    print("TEMPO_ESGOTADO: as seis mensagens não foram processadas como esperado.", file=sys.stderr)
     if last_summary is not None:
         print(json.dumps(last_summary, ensure_ascii=False, indent=2), file=sys.stderr)
     return 1
