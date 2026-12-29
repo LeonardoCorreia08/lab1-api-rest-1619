@@ -35,3 +35,12 @@ def test_update_device_with_nome_returns_200(client):
     )
     assert response.status_code == 200
     assert response.get_json()["student_id"] == "1619"
+
+
+def test_root_page_lists_public_endpoints(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.mimetype == "text/html"
+    assert "IoT Lab 4" in response.get_data(as_text=True)
+    assert "/api/v1/summary" in response.get_data(as_text=True)
+
