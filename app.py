@@ -14,6 +14,54 @@ if os.getenv("IOT_SEED_DEMO", "false").strip().lower() == "true":
     seed_demo_scenario()
 
 
+
+@app.get("/")
+def index():
+    """Apresenta a página inicial e os endpoints públicos do Lab 4."""
+    return """
+    <!doctype html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="theme-color" content="#10243b">
+      <title>IoT Lab 4 | API REST</title>
+      <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; }
+        body { margin: 0; padding: 48px 20px; background: #f3f6fa; color: #172b43; }
+        main { max-width: 760px; margin: auto; padding: 36px; background: #fff;
+               border: 1px solid #e1e8f0; border-radius: 18px; }
+        h1 { margin-top: 0; color: #10243b; }
+        p { color: #607188; line-height: 1.6; }
+        ul { padding-left: 20px; line-height: 2.1; }
+        a { color: #1769aa; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .status { display: inline-block; padding: 6px 11px; border-radius: 20px;
+                  background: #e8f8f1; color: #147a55; font-size: 13px; }
+        footer { margin-top: 28px; color: #8795a6; font-size: 12px; }
+      </style>
+    </head>
+    <body>
+      <main>
+        <span class="status">API disponível</span>
+        <h1>IoT Lab 4 — API REST</h1>
+        <p>Serviço de demonstração de ingestão IoT, processamento idempotente
+           e quarentena de eventos inválidos.</p>
+        <h2>Endpoints disponíveis</h2>
+        <ul>
+          <li><a href="/health">Verificar saúde da API — GET /health</a></li>
+          <li><a href="/api/v1/summary">Consultar resumo — GET /api/v1/summary</a></li>
+          <li><a href="/api/v1/quarantine">Consultar quarentena — GET /api/v1/quarantine</a></li>
+        </ul>
+        <p>Para atualizar o dispositivo, utilize PUT
+           /api/v1/devices/device-1619 com um JSON contendo o campo nome.</p>
+        <footer>Lab 4 · Identificador 1619 · Demonstração acadêmica</footer>
+      </main>
+    </body>
+    </html>
+    """, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
 @app.get("/health")
 def health():
     return jsonify({
