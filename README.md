@@ -2,20 +2,32 @@
   <img src="assets/instituto-hardware-br.webp" alt="Instituto Hardware BR" width="250">
   <br><br>
   <img src="assets/simbolo-projeto.webp" alt="Símbolo do projeto" width="560">
-  <h1>Lab 4 - API REST e mensagens IoT</h1>
+  <h1>Lab 4 - Atividades práticas de Computação em Nuvem</h1>
   <p><strong>Identificação: 1619</strong></p>
 </div>
 
 ## Módulo 4 - Computação em Nuvem
 
-Este projeto reúne atividades dos seguintes módulos:
+Este repositório reúne atividades práticas de quatro partes do Módulo 4:
 
-- **Módulo 4.2** - Arquiteturas Distribuídas, Versionamento e APIs REST
-- **Módulo 4.3** - VMs, Serverless e Estratégias de Deploy
-- **Módulo 4.4** - Docker, Containerização de Aplicações e Registries
-- **Módulo 4.6** - IoT, Mensageria e Pipelines de Dados em Nuvem
+| Módulo | Tema | O que é praticado neste projeto |
+|---|---|---|
+| **4.2** | Arquiteturas Distribuídas, Versionamento e APIs REST | Criação da API em Flask, uso de rotas HTTP e controle do código pelo GitHub. |
+| **4.3** | VMs, Serverless e Estratégias de Deploy | Publicação da API na internet usando o Render. |
+| **4.4** | Docker, Containerização de Aplicações e Registries | Montagem e execução dos serviços em containers com Docker Compose. |
+| **4.6** | IoT, Mensageria e Pipelines de Dados em Nuvem | Envio de mensagens por MQTT, leitura pelo consumidor, validação e armazenamento dos resultados. |
 
-## Sobre o projeto
+A atividade de cada módulo tem um foco próprio. As seções abaixo mostram como essas partes aparecem no projeto.
+
+## Como este Lab se diferencia do projeto final
+
+Este repositório registra as atividades práticas dos módulos 4.2, 4.3, 4.4 e 4.6. O foco é mostrar como criar e publicar uma API, executar os serviços com Docker e receber mensagens de sensores usando MQTT.
+
+O **HealthSense AI** é outro projeto: ele corresponde ao **Módulo 4.7 - Projeto Final Integrador**. Nele, os conhecimentos são reunidos em uma solução de acompanhamento ambiental com painel, API, banco de dados, processamento de mensagens e análise de medições.
+
+- [Abrir o projeto final HealthSense AI](https://github.com/LeonardoCorreia08/HealthSense_AI)
+
+## Sobre este Lab
 
 O sistema recebe mensagens que simulam informações enviadas por sensores. Ele confere os dados, guarda as mensagens válidas e separa as que têm erro.
 
